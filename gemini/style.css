@@ -1,0 +1,785 @@
+:root {
+    --bg-dark: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.72);
+    --border-card: rgba(0, 0, 0, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --accent-indigo: #4f46e5;
+    --accent-teal: #0d9488;
+    --accent-coral: #e11d48;
+    --font-heading: 'Outfit', 'Noto Sans KR', sans-serif;
+    --font-body: 'Noto Sans KR', 'Outfit', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Full-Screen WebGL Canvas behind presentation */
+#webgl-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* 3D Perspective Environment for PPT Deck */
+.deck-perspective {
+    position: relative;
+    width: 1050px;
+    height: 590px;
+    max-width: 95%;
+    max-height: 80%;
+    z-index: 10;
+    perspective: 1800px;
+}
+
+.slide-deck {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+/* Slide Card Structure - 16:9 Glassmorphic Board */
+.slide-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 24px;
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    display: grid;
+    grid-template-columns: 52% 48%;
+    padding: 40px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.7s ease,
+                filter 0.5s ease;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(5px);
+}
+
+/* 3D Presentation Slide Transition States */
+.slide-card.active {
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+    opacity: 1;
+    pointer-events: all;
+    z-index: 5;
+    filter: blur(0);
+}
+
+.slide-card.prev {
+    transform: translate3d(-105%, 0, -200px) rotateY(40deg);
+    opacity: 0;
+    filter: blur(8px);
+    z-index: 1;
+}
+
+.slide-card.next {
+    transform: translate3d(105%, 0, -200px) rotateY(-40deg);
+    opacity: 0;
+    filter: blur(8px);
+    z-index: 1;
+}
+
+/* Left Content Column - Centered Layout */
+.slide-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    padding-right: 10px;
+}
+
+/* Slide Details Styles */
+.slide-badge {
+    align-self: center;
+    padding: 6px 12px;
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.18);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-indigo);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.slide-title {
+    font-family: var(--font-heading);
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -1px;
+    color: var(--text-primary);
+}
+
+.font-outfit {
+    font-family: 'Outfit', var(--font-body);
+}
+
+.slide-subtitle {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent-teal);
+    margin-top: -6px;
+}
+
+.slide-intro-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 90%;
+}
+
+.slide-divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-indigo), var(--accent-teal));
+    border-radius: 2px;
+    margin: 4px auto;
+}
+
+/* PPT Bullet Lists */
+.bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+    align-self: center;
+    text-align: left;
+}
+
+.bullet-list li {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    position: relative;
+    padding-left: 18px;
+}
+
+.bullet-list li::before {
+    content: "\f0da"; /* FontAwesome angle-right */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    color: var(--accent-teal);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-size: 14px;
+}
+
+.bullet-list li strong {
+    color: var(--text-primary);
+}
+
+/* Slide Content Card Boxes */
+.content-box {
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 4px;
+    width: 100%;
+    text-align: left;
+}
+
+.content-box .bullet-list {
+    align-self: flex-start;
+}
+
+.box-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
+.box-title i {
+    color: var(--accent-indigo);
+}
+
+/* Prompt Box */
+.prompt-code-box {
+    background: rgba(0, 0, 0, 0.04);
+    border-left: 3px solid var(--accent-indigo);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-family: monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #1e293b;
+    position: relative;
+    text-align: left;
+}
+
+.prompt-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 10px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.prompt-copy-btn:hover {
+    background: rgba(0, 0, 0, 0.08);
+    color: var(--text-primary);
+}
+
+.click-instruction-text {
+    font-size: 13px;
+    color: var(--accent-indigo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    animation: flash 2s infinite;
+}
+
+@keyframes flash {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+}
+
+/* Interactive Actions UI */
+.interactive-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    width: 100%;
+}
+
+.prompt-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.action-link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    border-radius: 8px;
+    padding: 11px 16px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.2s;
+    width: 100%;
+    max-width: 320px;
+}
+
+.action-link-btn:hover {
+    background: rgba(79, 70, 229, 0.14);
+    transform: translateY(-2px);
+}
+
+.action-trigger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--accent-indigo);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    width: 100%;
+    max-width: 320px;
+}
+
+.action-trigger-btn:hover {
+    background: #4338ca;
+    transform: translateY(-2px);
+}
+
+.action-trigger-btn.running {
+    background: var(--accent-teal);
+    color: #0b2521;
+}
+
+/* Right Blank Space (Lets background canvas shine through) */
+.slide-right {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* PPT Slides Navigation HUD Overlay */
+.deck-hud {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1050px;
+    max-width: 95%;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 16px 24px;
+    backdrop-filter: blur(15px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+.progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-indigo), var(--accent-teal));
+    width: 16.66%;
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hud-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hud-indicator {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.hud-divider {
+    color: var(--text-secondary);
+    margin: 0 4px;
+    font-weight: 300;
+}
+
+.hud-dots {
+    display: flex;
+    gap: 8px;
+}
+
+.hud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.hud-dot:hover {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.hud-dot.active {
+    background: var(--accent-indigo);
+    transform: scale(1.3);
+}
+
+.hud-btns {
+    display: flex;
+    gap: 10px;
+}
+
+.hud-btn {
+    border-radius: 8px;
+    border: 1px solid var(--border-card);
+    background: rgba(0, 0, 0, 0.02);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.hud-btn:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+}
+
+.hud-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+/* Tooltip Layout */
+.custom-tooltip {
+    position: absolute;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-card);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    font-weight: 500;
+}
+
+/* Interactive Hint in 3D Space */
+.canvas-hint {
+    position: absolute;
+    bottom: 95px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-card);
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    z-index: 15;
+    animation: pulse 2s infinite;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+@keyframes pulse {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+}
+
+/* Diagnostic Modal Structure */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid var(--border-card);
+    border-radius: 20px;
+    width: 850px;
+    max-width: 90%;
+    max-height: 85%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 30px 60px rgba(15, 23, 42, 0.15);
+    transform: scale(0.95);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+}
+
+.modal-overlay.active .modal-card {
+    transform: scale(1);
+}
+
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s;
+}
+
+.close-btn:hover {
+    background: rgba(0,0,0,0.04);
+    color: var(--text-primary);
+}
+
+.modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.analysis-summary {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.summary-metric {
+    flex: 1;
+    background: rgba(0,0,0,0.015);
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.metric-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.metric-val {
+    font-size: 24px;
+    font-weight: 800;
+    font-family: var(--font-heading);
+}
+
+.score-high { color: var(--accent-teal); }
+.score-medium { color: var(--accent-indigo); }
+.score-low { color: var(--accent-coral); }
+.status-pass { color: var(--accent-teal); }
+.status-fail { color: var(--accent-coral); }
+
+.modal-grids {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+}
+
+.exam-sheet-card, .recommendation-card {
+    background: rgba(0,0,0,0.005);
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.exam-sheet-card h4, .recommendation-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.exam-sheet-card h4 i, .recommendation-card h4 i {
+    color: var(--accent-indigo);
+}
+
+.question-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.q-box {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.q-box:hover {
+    transform: translateY(-2px);
+}
+
+.q-box.correct {
+    background: rgba(13, 148, 136, 0.05);
+    border-color: rgba(13, 148, 136, 0.2);
+}
+
+.q-box.wrong {
+    background: rgba(225, 29, 72, 0.05);
+    border-color: rgba(225, 29, 72, 0.2);
+}
+
+.q-num {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.q-status {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.q-box.correct .q-status { color: var(--accent-teal); }
+.q-box.wrong .q-status { color: var(--accent-coral); }
+
+.feedback-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.feedback-list li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    padding-left: 12px;
+    position: relative;
+    text-align: left;
+}
+
+.feedback-list li::before {
+    content: "•";
+    color: var(--accent-indigo);
+    position: absolute;
+    left: 0;
+}
+
+.nice-record-box {
+    background: rgba(0,0,0,0.02);
+    border: 1px solid var(--border-card);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    position: relative;
+    margin-top: 10px;
+    text-align: left;
+}
+
+.copy-nice-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-indigo);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 10px;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+}
+
+.copy-nice-btn:hover {
+    opacity: 0.9;
+}
+
+/* Mobile & Tablet Responsive Layout */
+@media (max-width: 900px) {
+    body, html {
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+    
+    .deck-perspective {
+        width: 95%;
+        height: calc(100% - 140px);
+    }
+    
+    .slide-card {
+        grid-template-columns: 1fr;
+        grid-template-rows: 60% 40%;
+        padding: 24px;
+    }
+    
+    .slide-title {
+        font-size: 26px;
+    }
+    
+    .slide-left {
+        overflow-y: auto;
+    }
+    
+    .deck-hud {
+        width: 95%;
+        bottom: 12px;
+    }
+    
+    .modal-grids {
+        grid-template-columns: 1fr;
+    }
+}

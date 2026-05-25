@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="더배움공동체 연수용 Three.js 인터랙티브 프리젠테이션"
+    />
+    <title>더배움공동체 연수 | AI 활용 사례</title>
+    <script type="module" crossorigin src="./assets/index-BybS3Nhr.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-IDX8dlGs.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage" aria-label="연수 흐름을 보여주는 3D 챕터 맵"></canvas>
+
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="처음 슬라이드로 이동">
+          <span class="brand-mark">더</span>
+          <span>
+            <strong>더배움공동체</strong>
+            <small>AI 활용 연수</small>
+          </span>
+        </a>
+        <nav class="top-actions" aria-label="발표 도구">
+          <a
+            class="source-link"
+            href="https://slashpage.com/hjjaschool/4z7pvx2ked3z12ek8653"
+            target="_blank"
+            rel="noreferrer"
+          >
+            원문 자료
+          </a>
+          <button class="icon-button" id="notesToggle" type="button" title="발표 메모 보이기">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4h8l4 4v12H6V4Z" />
+              <path d="M14 4v5h4" />
+              <path d="M9 13h6M9 17h4" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <main class="slide-shell" aria-live="polite">
+        <section class="slide-panel">
+          <div class="slide-meta">
+            <span id="chapterLabel"></span>
+            <span id="progressLabel"></span>
+          </div>
+          <h1 id="slideTitle"></h1>
+          <p class="slide-subtitle" id="slideSubtitle"></p>
+          <ul class="slide-points" id="slidePoints"></ul>
+          <div class="activity-panel" id="activityPanel"></div>
+        </section>
+
+        <aside class="speaker-notes" id="speakerNotes">
+          <strong>발표 메모</strong>
+          <p id="notesText"></p>
+        </aside>
+
+        <div class="deck-controls" aria-label="슬라이드 이동">
+          <button class="nav-button" id="prevSlide" type="button" title="이전 슬라이드">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            이전
+          </button>
+          <button class="nav-button primary" id="nextSlide" type="button" title="다음 슬라이드">
+            다음
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </main>
+
+      <aside class="timeline" id="timeline" aria-label="발표 순서"></aside>
+      <div class="hover-label" id="hoverLabel" role="status"></div>
+      <div class="keyboard-hint">Space / 방향키로 이동 · 3D 챕터 클릭</div>
+    </div>
+
+  </body>
+</html>

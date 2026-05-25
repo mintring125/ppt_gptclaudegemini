@@ -1,0 +1,10 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# deps / build caches (none committed; decks are static)
+node_modules/
+.omc/
+.omx/
+*.log

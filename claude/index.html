@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude로 무엇을 할 수 있을까? · 더배움공동체 연수</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- WebGL background -->
+  <canvas id="scene"></canvas>
+  <div class="atmosphere" id="atmosphere"></div>
+
+  <!-- chrome -->
+  <div class="progress" id="progress"></div>
+
+  <button class="fsbtn" id="fsbtn" title="전체화면 (F)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </button>
+
+  <button class="nav-arrow prev hidden" id="prev" aria-label="이전">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button class="nav-arrow next" id="next" aria-label="다음">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+
+  <nav class="dots" id="dots"></nav>
+
+  <div class="hud">
+    <span class="count"><b id="cur">01</b> / <span id="total">06</span></span>
+    <span class="keys">
+      <kbd>←</kbd><kbd>→</kbd><kbd>Space</kbd>
+    </span>
+  </div>
+  <div class="brand"><span class="spark"></span> Claude · 더배움공동체</div>
+
+  <!-- slides -->
+  <main class="stage" id="stage">
+
+    <!-- 0 · TITLE -->
+    <section class="slide" data-accent="--c-intro" data-shape="sphere" data-label="시작">
+      <span class="kicker reveal"><span class="dot"></span> 더배움공동체 연수 · 5월 27일(수)</span>
+      <h1 class="title reveal">클로드<span class="grad">(Claude)</span>로<br/>무엇을 할 수 있을까?</h1>
+      <p class="lede reveal">활용 사례로 알아보는 기초 기능 — 업무 자동화부터 데이터 시각화, 카메라 기반 교육 콘텐츠 제작까지.</p>
+      <p class="meta reveal"><b>황지중앙초등학교</b> · 태백 더배움공동체　|　강사가 직접 만든 실제 수업 자료</p>
+      <div class="links reveal">
+        <a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          claude.ai 로그인
+        </a>
+      </div>
+    </section>
+
+    <!-- 1 · OVERVIEW / 사전 준비 -->
+    <section class="slide" data-accent="--c-prep" data-shape="clusters" data-label="오늘의 여정">
+      <span class="kicker reveal"><span class="dot"></span> 00 · 준비 &amp; 오늘의 여정</span>
+      <h2 class="heading reveal">오늘, 이 세 가지를 직접 만들어 봅니다</h2>
+      <p class="lede reveal"><b style="color:var(--ink)">사전 준비</b> · 노트북 5대, 학교 계정으로 Claude·Gemini 로그인 → <code style="background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:#f0cdb8">claude.ai/new</code></p>
+      <div class="cards cols-3 reveal">
+        <div class="card" style="--accent:var(--c-s1)">
+          <span class="idx">SECTION 01</span>
+          <h3>업무 자동화</h3>
+          <p>Claude의 <b>computer use</b>로 Excel·웹사이트를 직접 조작 — 반복 업무를 맡깁니다.</p>
+          <span class="tag">Excel · Web</span>
+        </div>
+        <div class="card" style="--accent:var(--c-s2)">
+          <span class="idx">SECTION 02</span>
+          <h3>데이터 시각화</h3>
+          <p>설문·진단평가 결과를 분석 페이지로. <b>학부모 상담 자료</b>를 즉석에서.</p>
+          <span class="tag">상담 · 분석</span>
+        </div>
+        <div class="card" style="--accent:var(--c-s3)">
+          <span class="idx">SECTION 03</span>
+          <h3>교육 콘텐츠 제작</h3>
+          <p><b>MediaPipe</b> 카메라 추적으로 몸으로 즐기는 학습 게임을 만듭니다.</p>
+          <span class="tag">MediaPipe · 게임</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · SECTION 1 업무 자동화 -->
+    <section class="slide" data-accent="--c-s1" data-shape="grid" data-label="업무 자동화">
+      <span class="kicker reveal"><span class="num">01</span> 업무 자동화</span>
+      <h2 class="heading reveal">반복되는 업무, Claude에게 맡기기</h2>
+      <p class="lede reveal"><b style="color:var(--ink)">computer use</b> — Claude가 사람처럼 화면을 보고 Excel과 웹사이트를 직접 클릭·입력합니다.</p>
+      <div class="split reveal">
+        <div>
+          <div class="col-head"><span class="pill">EXCEL</span> 학급 희망도서 자동 집계</div>
+          <ul class="blist">
+            <li>학생이 설문 폼으로 희망도서를 신청</li>
+            <li>제출된 응답을 <b>기존 엑셀 양식</b>에 자동으로 정리·입력</li>
+          </ul>
+          <div class="prompt">
+            <span class="lbl">실제 흐름</span>
+            학생 조사 → 결과를 기존 엑셀 양식에 넣기 <code>(관리자 비번 2026)</code>
+          </div>
+        </div>
+        <div>
+          <div class="col-head"><span class="pill">WEB</span> 웹 시스템 조작</div>
+          <ul class="blist">
+            <li>나이스(NEIS) 등 <b>교육 시스템</b> 입력 보조</li>
+            <li>다른 AI 서비스를 연계해 조작</li>
+            <li>화면을 보고 판단 → 반복 작업을 대신 수행</li>
+          </ul>
+        </div>
+      </div>
+      <div class="links reveal">
+        <a class="chip" href="https://gw1.kr/황지중앙희망도서" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          희망도서 설문 폼
+        </a>
+      </div>
+    </section>
+
+    <!-- 3 · SECTION 2 데이터 시각화 -->
+    <section class="slide" data-accent="--c-s2" data-shape="network" data-label="데이터 시각화">
+      <span class="kicker reveal"><span class="num">02</span> 데이터 시각화 · 학부모 상담</span>
+      <h2 class="heading reveal">데이터를 상담 자료로 바꾸기</h2>
+      <div class="split reveal">
+        <div>
+          <div class="col-head"><span class="pill">교우관계 조사</span></div>
+          <div class="flow">
+            <div class="step"><span class="n">01</span><span class="t">최신 기법 조사</span><span class="s">ChatGPT로 요즘 교우관계 조사법 탐색</span></div>
+            <span class="arrow">→</span>
+            <div class="step"><span class="n">02</span><span class="t">설문 문항 생성</span><span class="s">조사 목적에 맞는 문항 자동 작성</span></div>
+          </div>
+          <div class="flow" style="margin-top:10px">
+            <div class="step"><span class="n">03</span><span class="t">설문 사이트</span><span class="s">로컬 구동 · QR 접속 · 관리자 결과 시각화</span></div>
+            <span class="arrow">→</span>
+            <div class="step"><span class="n">04</span><span class="t">상담 활용</span><span class="s">학생 실시 후 학부모 상담에 바로</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-head"><span class="pill">진단평가 분석</span></div>
+          <ul class="blist">
+            <li>3학년 <b>11명</b>의 기초학력진단평가 결과를 분석 페이지로</li>
+            <li>학생 이름 클릭 → <b>문항별 정·오답</b> 한눈에 확인</li>
+            <li>해당 시험지까지 함께 표시 → 상담에서 근거로 제시</li>
+          </ul>
+          <div class="prompt">
+            <span class="lbl">실제 프롬프트</span>
+            "진단평가.xls는 11명의 3학년 결과야. 학부모 상담을 위한 데이터분석 페이지를 만들어줘. 이름을 누르면 문항별 정·오답과 시험지를 보여주고, 전체화면으로."
+          </div>
+        </div>
+      </div>
+      <div class="links reveal">
+        <a class="chip" href="https://github.com/mintring125/counseller" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.5 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.3 10.3 0 0 0 22 12.3C22 6.6 17.5 2 12 2z"/></svg>
+          github.com/mintring125/counseller
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 · SECTION 3 MediaPipe -->
+    <section class="slide" data-accent="--c-s3" data-shape="body" data-label="교육 콘텐츠">
+      <span class="kicker reveal"><span class="num">03</span> 교육 콘텐츠 제작 · MediaPipe</span>
+      <h2 class="heading reveal">코딩은 컴퓨터에게, 나는 기획·설치·설정만</h2>
+      <p class="lede reveal">카메라로 손·코·몸을 추적해 <b style="color:var(--ink)">몸으로 즐기는 학습 게임</b>을 만듭니다. 결과를 저장해 평가에도 활용해요.</p>
+      <div class="cards cols-2 reveal">
+        <div class="card">
+          <span class="idx">예시 1 · 몸을 움직여요</span>
+          <h3>🍉 Fruit Ninja</h3>
+          <p><b>손가락 추적</b>으로 화면의 과일을 베는 게임. 체력 100의 대왕과일이 중앙에 등장합니다. 전체화면 시작 · 설치 배치파일 포함.</p>
+          <span class="tag">MediaPipe Hands</span>
+        </div>
+        <div class="card">
+          <span class="idx">예시 2 · 순서를 연결해요</span>
+          <h3>🔢 숫자 연결</h3>
+          <p><b>코 추적</b>으로 숫자 점을 순서대로 연결. 3학년 대상, 세 자리 수·거꾸로 세기·자리 올림을 단계별로 학습.</p>
+          <span class="tag">MediaPipe Face</span>
+        </div>
+      </div>
+      <ul class="blist reveal" style="margin-top:20px">
+        <li><b>원리</b> · MediaPipe + Python(로컬) 또는 MediaPipe + Vercel(웹)</li>
+        <li><b>평가 활용</b> · 스테이지별 응답시간 · 점수 · 틀리는 부분을 저장 → 관리자 모드 확인</li>
+      </ul>
+      <div class="links reveal">
+        <a class="chip" href="https://mediapipe-fruitninja.vercel.app/" target="_blank" rel="noopener">▶ Fruit Ninja 데모</a>
+        <a class="chip" href="https://web-iota-five-er4k28nz8l.vercel.app/" target="_blank" rel="noopener">▶ 숫자 연결 데모</a>
+        <a class="chip" href="https://antigravity.google/download" target="_blank" rel="noopener">Antigravity</a>
+        <a class="chip" href="https://vercel.com/" target="_blank" rel="noopener">Vercel</a>
+      </div>
+    </section>
+
+    <!-- 5 · CLOSING -->
+    <section class="slide" data-accent="--c-out" data-shape="galaxy" data-label="마무리">
+      <span class="kicker reveal"><span class="dot"></span> 마무리</span>
+      <h1 class="title reveal" style="font-size:clamp(34px,5.4vw,76px)"><span class="grad">기획은 선생님이,</span><br/>구현은 Claude가.</h1>
+      <p class="lede reveal">설치는 처음 한 번만 번거롭습니다 — 한 번 해두면 두고두고 씁니다. 오늘 배운 도구로 우리 교실에 꼭 맞는 자료를 직접 만들어 보세요.</p>
+      <div class="links reveal">
+        <a class="chip" href="https://claude.ai/install.ps1" target="_blank" rel="noopener">Claude Code 설치</a>
+        <a class="chip" href="https://github.com/Yeachan-Heo/oh-my-claudecode/blob/main/README.ko.md" target="_blank" rel="noopener">oh-my-claudecode</a>
+        <a class="chip" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="meta reveal" style="margin-top:26px">함께 배우고 함께 나누는 — <b>태백 더배움공동체</b></p>
+    </section>
+
+  </main>
+
+  <!-- intro gate (needed for some browsers' first interaction) -->
+  <div id="intro">
+    <div class="ring"></div>
+    <div class="enter">클릭하거나 <b>아무 키</b>나 눌러 시작하세요</div>
+  </div>
+
+  <script type="module">
+  import * as THREE from 'three';
+
+  /* ============================================================
+     설정
+     ============================================================ */
+  const COUNT = 3200;        // 모핑 파티클 수
+  const STAR_COUNT = 1100;   // 배경 별
+
+  const ACCENTS = {
+    '--c-intro': 0xd97757,
+    '--c-prep' : 0xe0b15a,
+    '--c-s1'   : 0xf0a868,
+    '--c-s2'   : 0x5ec6c4,
+    '--c-s3'   : 0xb07cf0,
+    '--c-out'  : 0xd97757,
+  };
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand  = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5);
+
+  /* ============================================================
+     형상 생성기 — 슬라이드마다 파티클이 이 모양으로 모핑
+     ============================================================ */
+  function shapeSphere(n, r = 9) {
+    const a = new Float32Array(n * 3);
+    const phi = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (i / (n - 1)) * 2;
+      const rad = Math.sqrt(1 - y * y);
+      const th = phi * i;
+      a[i*3] = Math.cos(th) * rad * r;
+      a[i*3+1] = y * r;
+      a[i*3+2] = Math.sin(th) * rad * r;
+    }
+    return a;
+  }
+
+  function shapeClusters(n) {
+    const a = new Float32Array(n * 3);
+    const c = [[-9.5, 3, 0], [9.5, 3, 0], [0, -8.5, 0]];
+    for (let i = 0; i < n; i++) {
+      const k = c[i % 3];
+      a[i*3]   = k[0] + gauss() * 3.0;
+      a[i*3+1] = k[1] + gauss() * 3.0;
+      a[i*3+2] = k[2] + gauss() * 3.0;
+    }
+    return a;
+  }
+
+  function shapeGrid(n) {
+    const a = new Float32Array(n * 3);
+    const cols = Math.ceil(Math.sqrt(n * 1.7));
+    const rows = Math.ceil(n / cols);
+    const w = 24, h = 14;
+    for (let i = 0; i < n; i++) {
+      const cx = i % cols, cy = Math.floor(i / cols);
+      const x = (cx / (cols - 1) - 0.5) * w;
+      const y = (cy / (rows - 1) - 0.5) * h;
+      a[i*3] = x;
+      a[i*3+1] = y;
+      a[i*3+2] = Math.sin(cx * 0.45) * Math.cos(cy * 0.5) * 1.5;
+    }
+    return a;
+  }
+
+  function shapeNetwork(n) {
+    const hubs = [];
+    for (let k = 0; k < 15; k++) hubs.push([rand(-11, 11), rand(-7.5, 7.5), rand(-6, 6)]);
+    const a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const h = hubs[i % hubs.length];
+      a[i*3]   = h[0] + gauss() * 1.7;
+      a[i*3+1] = h[1] + gauss() * 1.7;
+      a[i*3+2] = h[2] + gauss() * 1.7;
+    }
+    return a;
+  }
+
+  function shapeBody(n) {
+    const J = {
+      head:[0,7.5], neck:[0,5.6], lsh:[-2.6,5.2], rsh:[2.6,5.2],
+      lel:[-4.3,3], rel:[4.3,3], lha:[-5.6,0.8], rha:[5.6,0.8],
+      hip:[0,0.5], lkn:[-1.8,-3.7], rkn:[1.8,-3.7], lft:[-2.1,-7.6], rft:[2.1,-7.6],
+    };
+    const bones = [
+      ['neck','lsh'],['neck','rsh'],['lsh','rsh'],
+      ['lsh','lel'],['lel','lha'],['rsh','rel'],['rel','rha'],
+      ['neck','hip'],['hip','lkn'],['lkn','lft'],['hip','rkn'],['rkn','rft'],
+    ];
+    const segs = bones.map(b => {
+      const A = J[b[0]], B = J[b[1]];
+      return { A, B, len: Math.hypot(B[0]-A[0], B[1]-A[1]) };
+    });
+    const tot = segs.reduce((s, x) => s + x.len, 0);
+    const a = new Float32Array(n * 3);
+    const headPts = Math.floor(n * 0.15);
+    for (let i = 0; i < n; i++) {
+      let x, y;
+      if (i < headPts) {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = Math.sqrt(Math.random()) * 1.6;
+        x = J.head[0] + Math.cos(ang) * rr;
+        y = J.head[1] + Math.sin(ang) * rr;
+      } else {
+        let r = Math.random() * tot, seg = segs[0];
+        for (const s of segs) { if (r <= s.len) { seg = s; break; } r -= s.len; }
+        const t = Math.random();
+        x = seg.A[0] + (seg.B[0]-seg.A[0]) * t;
+        y = seg.A[1] + (seg.B[1]-seg.A[1]) * t;
+      }
+      a[i*3]   = x * 1.35 + gauss() * 0.25;
+      a[i*3+1] = (y - 0.2) * 1.05 + gauss() * 0.25;
+      a[i*3+2] = gauss() * 0.9;
+    }
+    return a;
+  }
+
+  function shapeGalaxy(n) {
+    const a = new Float32Array(n * 3);
+    const arms = 4;
+    for (let i = 0; i < n; i++) {
+      const t = Math.random();
+      const rad = t * 12.5;
+      const baseAng = (i % arms) / arms * Math.PI * 2;
+      const ang = baseAng + t * 3.4 + gauss() * 0.18;
+      a[i*3]   = Math.cos(ang) * rad;
+      a[i*3+1] = Math.sin(ang) * rad * 0.62 + gauss() * 0.7;
+      a[i*3+2] = Math.sin(ang) * rad * 0.3;
+    }
+    return a;
+  }
+
+  const SHAPES = {
+    sphere:   shapeSphere(COUNT),
+    clusters: shapeClusters(COUNT),
+    grid:     shapeGrid(COUNT),
+    network:  shapeNetwork(COUNT),
+    body:     shapeBody(COUNT),
+    galaxy:   shapeGalaxy(COUNT),
+  };
+
+  /* ============================================================
+     Three.js 셋업
+     ============================================================ */
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x07070c, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x07070c, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 23);
+
+  // 둥근 글로우 포인트 스프라이트
+  function makeSprite() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0,   'rgba(255,255,255,1)');
+    g.addColorStop(0.25,'rgba(255,255,255,0.85)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0.18)');
+    g.addColorStop(1,   'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  const sprite = makeSprite();
+
+  // 모핑 파티클
+  const curPos    = SHAPES.sphere.slice();
+  const targetPos = SHAPES.sphere.slice();
+  const colorArr  = new Float32Array(COUNT * 3);
+  const tArr      = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++) tArr[i] = i / COUNT;
+
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(curPos, 3));
+  pGeo.setAttribute('color',    new THREE.BufferAttribute(colorArr, 3));
+  const pMat = new THREE.PointsMaterial({
+    size: 0.16, map: sprite, vertexColors: true,
+    transparent: true, opacity: 0.95, depthWrite: false,
+    blending: THREE.AdditiveBlending, sizeAttenuation: true,
+  });
+  const points = new THREE.Points(pGeo, pMat);
+  const group = new THREE.Group();
+  group.add(points);
+  scene.add(group);
+
+  // 은은한 와이어프레임 (깊이감)
+  const wire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(14, 1),
+    new THREE.MeshBasicMaterial({ color: 0xd97757, wireframe: true, transparent: true, opacity: 0.06 })
+  );
+  scene.add(wire);
+
+  // 배경 별
+  const starPos = new Float32Array(STAR_COUNT * 3);
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const r = rand(30, 70);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    starPos[i*3]   = r * Math.sin(ph) * Math.cos(th);
+    starPos[i*3+1] = r * Math.sin(ph) * Math.sin(th);
+    starPos[i*3+2] = r * Math.cos(ph);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    size: 0.18, color: 0x8a8aa0, transparent: true, opacity: 0.5,
+    map: sprite, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  scene.add(stars);
+
+  // 색상 상태
+  const WHITE = new THREE.Color(0xfff4ea);
+  const curA = new THREE.Color(0xd97757), curB = new THREE.Color(0xf0c9b4);
+  const tgtA = new THREE.Color(0xd97757), tgtB = new THREE.Color(0xf0c9b4);
+
+  function setAccent(hex) {
+    const c = new THREE.Color(hex);
+    document.documentElement.style.setProperty('--accent', '#' + c.getHexString());
+    const R = Math.round(c.r*255), G = Math.round(c.g*255), B = Math.round(c.b*255);
+    document.getElementById('atmosphere').style.background =
+      `radial-gradient(120% 90% at 50% 12%, rgba(${R},${G},${B},0.14), transparent 46%),` +
+      `radial-gradient(120% 120% at 82% 100%, rgba(${R},${G},${B},0.06), transparent 52%),` +
+      `radial-gradient(100% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)`;
+    tgtA.set(hex);
+    tgtB.copy(tgtA).lerp(WHITE, 0.62);
+    wire.material.color.set(hex);
+  }
+  function setShape(name) {
+    const src = SHAPES[name] || SHAPES.sphere;
+    targetPos.set(src);
+  }
+
+  /* ============================================================
+     슬라이드 매니저
+     ============================================================ */
+  const slides   = [...document.querySelectorAll('.slide')];
+  const progress = document.getElementById('progress');
+  const curEl    = document.getElementById('cur');
+  const totalEl  = document.getElementById('total');
+  const prevBtn  = document.getElementById('prev');
+  const nextBtn  = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+  totalEl.textContent = String(slides.length).padStart(2, '0');
+
+  const dotBtns = slides.map((s, k) => {
+    const b = document.createElement('button');
+    b.dataset.label = s.dataset.label || ('슬라이드 ' + (k + 1));
+    b.addEventListener('click', () => goTo(k));
+    dotsWrap.appendChild(b);
+    return b;
+  });
+
+  let index = -1;
+  function goTo(i, force) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === index && !force) return;
+    index = i;
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    const slide = slides[i];
+    setAccent(ACCENTS[slide.dataset.accent] ?? 0xd97757);
+    setShape(slide.dataset.shape);
+    progress.style.width = ((i + 1) / slides.length) * 100 + '%';
+    curEl.textContent = String(i + 1).padStart(2, '0');
+    dotBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+    prevBtn.classList.toggle('hidden', i === 0);
+    nextBtn.classList.toggle('hidden', i === slides.length - 1);
+  }
+  const next = () => goTo(index + 1);
+  const prev = () => goTo(index - 1);
+
+  // 초기 상태(인트로 동안 구체 표시)
+  setAccent(ACCENTS['--c-intro']);
+  setShape('sphere');
+
+  /* ============================================================
+     입력
+     ============================================================ */
+  const intro = document.getElementById('intro');
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    intro.classList.add('gone');
+    setTimeout(() => intro.remove(), 900);
+    goTo(0, true);
+  }
+  intro.addEventListener('click', start);
+
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+
+  addEventListener('keydown', (e) => {
+    if (!started) { start(); return; }
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': case ' ': case 'Enter':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp':
+        e.preventDefault(); prev(); break;
+      case 'Home': goTo(0); break;
+      case 'End':  goTo(slides.length - 1); break;
+      case 'f': case 'F': toggleFs(); break;
+      default:
+        if (e.key >= '1' && e.key <= '9') goTo(parseInt(e.key, 10) - 1);
+    }
+  });
+
+  // 휠 내비게이션 (디바운스)
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => {
+    if (!started) return;
+    const now = performance.now();
+    if (now - wheelLock < 750) return;
+    if (Math.abs(e.deltaY) < 24) return;
+    wheelLock = now;
+    e.deltaY > 0 ? next() : prev();
+  }, { passive: true });
+
+  // 터치 스와이프
+  let touchX = 0, touchY = 0;
+  addEventListener('touchstart', (e) => {
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!started) { start(); return; }
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev();
+  }, { passive: true });
+
+  // 전체화면
+  const fsbtn = document.getElementById('fsbtn');
+  function toggleFs() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  fsbtn.addEventListener('click', toggleFs);
+
+  // 마우스 패럴럭스
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  addEventListener('pointermove', (e) => {
+    tmx = (e.clientX / innerWidth - 0.5) * 2;
+    tmy = (e.clientY / innerHeight - 0.5) * 2;
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  /* ============================================================
+     렌더 루프
+     ============================================================ */
+  const posAttr = pGeo.getAttribute('position');
+  const colAttr = pGeo.getAttribute('color');
+  const morphSpeed = reduceMotion ? 0.2 : 0.05;
+  const colSpeed = 0.06;
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // 위치 모핑
+    for (let i = 0; i < curPos.length; i++) {
+      curPos[i] += (targetPos[i] - curPos[i]) * morphSpeed;
+    }
+    posAttr.needsUpdate = true;
+
+    // 색상 모핑
+    curA.lerp(tgtA, colSpeed);
+    curB.lerp(tgtB, colSpeed);
+    const ar = curA.r, ag = curA.g, ab = curA.b;
+    const dr = curB.r - ar, dg = curB.g - ag, db = curB.b - ab;
+    for (let i = 0; i < COUNT; i++) {
+      const t = tArr[i];
+      colorArr[i*3]   = ar + dr * t;
+      colorArr[i*3+1] = ag + dg * t;
+      colorArr[i*3+2] = ab + db * t;
+    }
+    colAttr.needsUpdate = true;
+
+    // 회전 + 패럴럭스
+    if (!reduceMotion) {
+      group.rotation.y += 0.0007;
+      group.rotation.x = Math.sin(performance.now() * 0.0001) * 0.06;
+      wire.rotation.y -= 0.0009;
+      wire.rotation.x += 0.0004;
+      stars.rotation.y += 0.0002;
+    }
+    mx += (tmx - mx) * 0.045;
+    my += (tmy - my) * 0.045;
+    camera.position.x += (mx * 3.2 - camera.position.x) * 0.05;
+    camera.position.y += (-my * 2.2 - camera.position.y) * 0.05;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+  </script>
+</body>
+</html>
